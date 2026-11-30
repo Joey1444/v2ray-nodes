@@ -8,32 +8,32 @@
   },
   "https://raw.githubusercontent.com/chengaopan/AutoMergePublicNodes/master/list.txt": {
     "fail_streak": 0,
-    "last_nodes": 314,
-    "ok_streak": 133
+    "last_nodes": 323,
+    "ok_streak": 134
   },
   "https://raw.githubusercontent.com/free18/v2ray/main/v.txt": {
     "fail_streak": 0,
-    "last_nodes": 357,
-    "ok_streak": 133
+    "last_nodes": 378,
+    "ok_streak": 134
   },
   "https://raw.githubusercontent.com/mahdibland/ShadowsocksAggregator/master/Eternity.txt": {
     "fail_streak": 0,
     "last_nodes": 200,
-    "ok_streak": 133
+    "ok_streak": 134
   },
   "https://raw.githubusercontent.com/mfuu/v2ray/master/sub": {
     "fail_streak": 0,
-    "last_nodes": 115,
-    "ok_streak": 133
+    "last_nodes": 106,
+    "ok_streak": 134
   },
   "https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list.txt": {
     "fail_streak": 0,
-    "last_nodes": 314,
-    "ok_streak": 133
+    "last_nodes": 325,
+    "ok_streak": 134
   },
   "https://raw.githubusercontent.com/proxifly/free-proxy-list/main/proxies/countries/CN/data.txt": {
     "fail_streak": 0,
-    "last_nodes": 402,
-    "ok_streak": 71
+    "last_nodes": 400,
+    "ok_streak": 72
   }
 }
