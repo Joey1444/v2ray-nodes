@@ -1,4 +1,14 @@
 {
+  "https://api.proxyscrape.com/v2/?request=displayproxies&protocol=socks5&timeout=10000&country=CN": {
+    "fail_streak": 0,
+    "last_nodes": 6,
+    "ok_streak": 1
+  },
+  "https://raw.githubusercontent.com/TheSpeedX/PROXY-List/master/socks5.txt": {
+    "fail_streak": 0,
+    "last_nodes": 1739,
+    "ok_streak": 1
+  },
   "https://raw.githubusercontent.com/aiboboxx/v2rayfree/main/sub": {
     "disabled_at": "2026-11-01",
     "fail_streak": 0,
@@ -8,32 +18,47 @@
   },
   "https://raw.githubusercontent.com/chengaopan/AutoMergePublicNodes/master/list.txt": {
     "fail_streak": 0,
-    "last_nodes": 349,
-    "ok_streak": 144
+    "last_nodes": 295,
+    "ok_streak": 145
   },
   "https://raw.githubusercontent.com/free18/v2ray/main/v.txt": {
     "fail_streak": 0,
     "last_nodes": 402,
-    "ok_streak": 144
+    "ok_streak": 145
   },
   "https://raw.githubusercontent.com/mahdibland/ShadowsocksAggregator/master/Eternity.txt": {
     "fail_streak": 0,
     "last_nodes": 200,
-    "ok_streak": 144
+    "ok_streak": 145
   },
   "https://raw.githubusercontent.com/mfuu/v2ray/master/sub": {
     "fail_streak": 0,
-    "last_nodes": 153,
-    "ok_streak": 144
+    "last_nodes": 9,
+    "ok_streak": 145
+  },
+  "https://raw.githubusercontent.com/monosans/proxy-list/main/proxies/socks5.txt": {
+    "fail_streak": 0,
+    "last_nodes": 139,
+    "ok_streak": 1
   },
   "https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list.txt": {
     "fail_streak": 0,
     "last_nodes": 299,
-    "ok_streak": 144
+    "ok_streak": 145
   },
   "https://raw.githubusercontent.com/proxifly/free-proxy-list/main/proxies/countries/CN/data.txt": {
     "fail_streak": 0,
-    "last_nodes": 403,
-    "ok_streak": 82
+    "last_nodes": 407,
+    "ok_streak": 83
+  },
+  "https://raw.githubusercontent.com/vakhov/fresh-proxy-list/master/socks5.txt": {
+    "fail_streak": 0,
+    "last_nodes": 21,
+    "ok_streak": 1
+  },
+  "https://www.proxy-list.download/api/v1/get?type=socks5&country=CN": {
+    "fail_streak": 0,
+    "last_nodes": 41,
+    "ok_streak": 1
   }
 }
