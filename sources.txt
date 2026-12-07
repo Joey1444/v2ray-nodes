@@ -23,4 +23,11 @@ https://raw.githubusercontent.com/mfuu/v2ray/master/sub
 # 实测（2026-10-29）：proxifly 的 CN 文件 685 条，541 条 socks，端口可达 180，
 # 真能穿 HTTPS 的只有个位数；且大量条目只转发明文 HTTP，必须用 HTTPS 验证才筛得出来。
 # 客户端侧：v2rayN 认 socks:// 但不认 http://（没有 HttpFmt），所以只输出 socks 条目。
+# [cn:socks5] = 该源是裸 ip:port，按 socks5 解析。实测（2026-12-07，从使用地肯尼亚）：
+# 463 个大陆候选里 7 个可用，其中 4 个连续 2 次都通。所以 strict 地区要复试才发。
 [cn] https://raw.githubusercontent.com/proxifly/free-proxy-list/main/proxies/countries/CN/data.txt
+[cn:socks5] https://api.proxyscrape.com/v2/?request=displayproxies&protocol=socks5&timeout=10000&country=CN
+[cn:socks5] https://www.proxy-list.download/api/v1/get?type=socks5&country=CN
+[cn:socks5] https://raw.githubusercontent.com/TheSpeedX/PROXY-List/master/socks5.txt
+[cn:socks5] https://raw.githubusercontent.com/monosans/proxy-list/main/proxies/socks5.txt
+[cn:socks5] https://raw.githubusercontent.com/vakhov/fresh-proxy-list/master/socks5.txt

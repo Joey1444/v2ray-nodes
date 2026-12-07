@@ -53,10 +53,15 @@ REGIONS = {
     "hktw": {"label": "香港/台湾", "codes": ["HK", "TW"], "verify": DEFAULT_VERIFY},
     # 大陆：google 在大陆不通，只能打国内站；而且必须走 HTTPS——
     # 公开代理池里大量代理只转发明文，用 HTTP 验它们会全部"通过"，实际不可用。
-    "cn":   {"label": "中国大陆",  "codes": ["CN"],
+    "cn":   {"label": "中国大陆",  "codes": ["CN"], "strict": True,
              "verify": ("https://www.baidu.com", "200")},
 }
 LEGACY_ALIAS = "us"     # sub.txt 只装这个地区，让已订阅的老地址行为不变
+
+# 标记 strict 的地区要复试：免费公开代理时通时不通，单次 200 不能证明可用。
+# 首轮通过后再连测 STRICT_RETRIES 次，总共至少 STRICT_MIN_PASS 次通过才保留。
+STRICT_RETRIES = 2
+STRICT_MIN_PASS = 2
 
 GEOIP_URL = "https://download.db-ip.com/free/dbip-country-lite-{ym}.csv.gz"
 GEOIP_CACHE = Path(__file__).resolve().parent / "_cache"
@@ -125,7 +130,9 @@ def decode_sub(raw: str) -> str:
     if "://" in raw[:200]:
         return raw
     try:
-        return base64.b64decode(raw + "=" * (-len(raw) % 4)).decode("utf-8", "ignore")
+        decoded = base64.b64decode(raw + "=" * (-len(raw) % 4)).decode("utf-8", "ignore")
+        # 裸 ip:port 列表也会走到这里：解出来不含 :// 说明本来就不是 base64 订阅
+        return decoded if "://" in decoded[:200] else raw
     except Exception:
         return raw
 
@@ -146,9 +153,11 @@ def src_name(url: str) -> str:
 
 
 def load_sources():
-    """返回 [(url, scope)]。scope 形如 "cn" = 该源只喂给这个地区；
-    None = 不限定，按 IP 归属地自然分组。
-    写法：行首加 `[cn] ` 前缀，例如 `[cn] https://.../data.txt`。"""
+    """返回 [(url, scope, scheme)]。
+
+    scope  = 地区 slug，该源只喂给这个地区；None = 不限定，按 IP 归属地自然分组。
+    scheme = 源里是裸 `ip:port` 时的默认协议（自动补成 `socks5://ip:port`）；None = 源里自带协议头。
+    写法：行首 `[cn]` 或 `[cn:socks5]`，例如 `[cn:socks5] https://.../socks5.txt`。"""
     if not SOURCES_FILE.exists():
         return []
     out = []
@@ -156,12 +165,14 @@ def load_sources():
         s = line.strip()
         if not s or s.startswith("#"):
             continue
-        scope = None
+        scope = scheme = None
         if s.startswith("[") and "]" in s:
             tag, _, rest = s.partition("]")
-            scope = tag.strip("[").strip().lower() or None
+            parts = tag.strip("[").split(":")
+            scope = (parts[0].strip().lower() or None)
+            scheme = (parts[1].strip().lower() if len(parts) > 1 else None) or None
             s = rest.strip()
-        out.append((s, scope))
+        out.append((s, scope, scheme))
     return out
 
 
@@ -511,12 +522,15 @@ async def main() -> int:
     status = load_status()
     raw_lines = []
     print(f"[source] 共 {len(sources)} 个源，逐个体检")
-    for url, scope in sources:
+    for url, scope, scheme in sources:
         st = status.setdefault(url, {"ok_streak": 0, "fail_streak": 0, "last_nodes": 0})
         got, valid, err = [], 0, None
         try:
-            text = decode_sub(fetch(url))
+            raw = fetch(url)
+            text = raw if scheme else decode_sub(raw)
             got = [l.strip() for l in text.splitlines() if l.strip()]
+            if scheme:
+                got = [l if "://" in l else f"{scheme}://{l}" for l in got]
             valid = sum(1 for l in got if parse_node(l))
             if valid == 0:
                 raise RuntimeError("拿不到有效节点行")
@@ -634,6 +648,30 @@ async def main() -> int:
         print("[abort] 没有一个能真正代理，保持原文件不动", file=sys.stderr)
         return 1
 
+    # 严格地区复试：单次成功不代表稳定，连测 STRICT_RETRIES 次要有 STRICT_MIN_PASS 次通过
+    strict_regions = {slug for slug, r in REGIONS.items() if r.get("strict")}
+    if strict_regions:
+        strict_lines = {ln: slug for slug in strict_regions
+                        for ln, _h, _p, _s in by_region[slug]}
+        expect_of = {k: e for k, e in jobs.items()}
+        revisit = [k for k in ok if k[0] in strict_lines]
+        if revisit:
+            print(f"[verify] 严格复试：{len(revisit)} 个 × {STRICT_RETRIES} 次")
+            extra = {k: [] for k in revisit}
+            jobs2 = [(i, line, url, expect_of[(line, url)])
+                     for i, (line, url) in enumerate(revisit)
+                     for _ in range(STRICT_RETRIES)]
+            with concurrent.futures.ThreadPoolExecutor(max_workers=VERIFY_WORKERS) as ex:
+                for line, url, ms, _err in ex.map(verify_node, jobs2):
+                    if ms is not None and (line, url) in extra:
+                        extra[(line, url)].append(ms)
+            dropped = 0
+            for key in revisit:
+                if 1 + len(extra[key]) < STRICT_MIN_PASS:
+                    ok.pop(key, None)
+                    dropped += 1
+            print(f"[verify] 复试淘汰 {dropped} 个（{STRICT_MIN_PASS}/{1 + STRICT_RETRIES} 未达标）")
+
     # ⚠️ 这个延迟是**探测点（机房）**的数字，对本地没有参考价值；排序只为输出稳定
     written = []
     for slug, r in REGIONS.items():
@@ -645,7 +683,14 @@ async def main() -> int:
         if not got:
             print(f"[write] {r['label']}({slug})：0 个可用 → 不动旧文件")
             continue
-        plain = "\n".join(line for line, _ in got) + "\n"
+        named = []
+        for line, ms in got:
+            # 客户端列表里要能一眼看出这是大陆节点、延迟多少（v2rayN 读 # 片段当备注）
+            if r.get("strict") and "#" not in line:
+                host = parse_node(line)[0]
+                line = f"{line}#CN%20{host}%20{ms / 1000:.1f}s"
+            named.append(line)
+        plain = "\n".join(named) + "\n"
         (ROOT / f"sub-{slug}-plain.txt").write_text(plain, encoding="utf-8")
         (ROOT / f"sub-{slug}.txt").write_text(
             base64.b64encode(plain.encode("utf-8")).decode("ascii"), encoding="utf-8")
