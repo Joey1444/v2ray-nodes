@@ -1,13 +1,13 @@
 {
   "https://api.proxyscrape.com/v2/?request=displayproxies&protocol=socks5&timeout=10000&country=CN": {
     "fail_streak": 0,
-    "last_nodes": 8,
-    "ok_streak": 18
+    "last_nodes": 7,
+    "ok_streak": 19
   },
   "https://raw.githubusercontent.com/TheSpeedX/PROXY-List/master/socks5.txt": {
     "fail_streak": 0,
-    "last_nodes": 1813,
-    "ok_streak": 18
+    "last_nodes": 1917,
+    "ok_streak": 19
   },
   "https://raw.githubusercontent.com/aiboboxx/v2rayfree/main/sub": {
     "disabled_at": "2026-11-01",
@@ -18,47 +18,47 @@
   },
   "https://raw.githubusercontent.com/chengaopan/AutoMergePublicNodes/master/list.txt": {
     "fail_streak": 0,
-    "last_nodes": 365,
-    "ok_streak": 162
+    "last_nodes": 382,
+    "ok_streak": 163
   },
   "https://raw.githubusercontent.com/free18/v2ray/main/v.txt": {
     "fail_streak": 0,
     "last_nodes": 537,
-    "ok_streak": 162
+    "ok_streak": 163
   },
   "https://raw.githubusercontent.com/mahdibland/ShadowsocksAggregator/master/Eternity.txt": {
     "fail_streak": 0,
     "last_nodes": 200,
-    "ok_streak": 162
+    "ok_streak": 163
   },
   "https://raw.githubusercontent.com/mfuu/v2ray/master/sub": {
     "fail_streak": 0,
-    "last_nodes": 349,
-    "ok_streak": 162
+    "last_nodes": 352,
+    "ok_streak": 163
   },
   "https://raw.githubusercontent.com/monosans/proxy-list/main/proxies/socks5.txt": {
     "fail_streak": 0,
-    "last_nodes": 236,
-    "ok_streak": 18
+    "last_nodes": 279,
+    "ok_streak": 19
   },
   "https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list.txt": {
     "fail_streak": 0,
-    "last_nodes": 369,
-    "ok_streak": 162
+    "last_nodes": 382,
+    "ok_streak": 163
   },
   "https://raw.githubusercontent.com/proxifly/free-proxy-list/main/proxies/countries/CN/data.txt": {
     "fail_streak": 0,
-    "last_nodes": 433,
-    "ok_streak": 100
+    "last_nodes": 436,
+    "ok_streak": 101
   },
   "https://raw.githubusercontent.com/vakhov/fresh-proxy-list/master/socks5.txt": {
     "fail_streak": 0,
     "last_nodes": 21,
-    "ok_streak": 18
+    "ok_streak": 19
   },
   "https://www.proxy-list.download/api/v1/get?type=socks5&country=CN": {
     "fail_streak": 0,
     "last_nodes": 41,
-    "ok_streak": 8
+    "ok_streak": 9
   }
 }
